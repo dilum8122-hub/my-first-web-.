@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R & D Smart Home Solutions - Manager</title>
+    <style>
+        :root {
+            --neon: #39FF14;
+            --bg: #000000;
+            --card: #1a1a1a;
+            --text: #ffffff;
+        }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            margin: 0; padding: 15px;
+        }
+        .app-container {
+            max-width: 650px;
+            margin: auto;
+            background: var(--card);
+            padding: 25px;
+            border-radius: 25px;
+            border: 2px solid var(--neon);
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+        }
+        h1 { color: var(--neon); text-align: center; font-size: 24px; margin-bottom: 5px; text-transform: uppercase; }
+        .sub-header { text-align: center; font-size: 12px; color: #888; margin-bottom: 25px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; color: var(--neon); font-size: 12px; margin-bottom: 5px; font-weight: bold; }
+        input { 
+            width: 100%; background: #262626; border: 1px solid #444; color: white; 
+            padding: 12px; border-radius: 10px; box-sizing: border-box; font-size: 14px;
+        }
+        input:focus { border-color: var(--neon); outline: none; box-shadow: 0 0 5px var(--neon); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { color: var(--neon); text-align: left; font-size: 12px; padding: 8px; border-bottom: 1px solid #444; }
+        td { padding: 5px 0; }
+        
+        .btn-add { background: transparent; color: var(--neon); border: 1px solid var(--neon); padding: 5px 12px; border-radius: 5px; cursor: pointer; font-size: 11px; margin-top: 10px; }
+        .btn-add:hover { background: var(--neon); color: black; }
+        
+        .calculate-btn { 
+            background: var(--neon); color: black; width: 100%; padding: 18px; border: none; 
+            border-radius: 15px; font-size: 18px; font-weight: bold; margin-top: 30px; cursor: pointer;
+            transition: 0.3s;
+        }
+        .calculate-btn:active { transform: scale(0.98); }
+
+        .result-box { 
+            margin-top: 30px; padding: 20px; border: 2px dashed var(--neon); border-radius: 15px; 
+            display: none; background: rgba(57, 255, 20, 0.03);
+        }
+        .total-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 16px; }
+        .grand-total { border-top: 1px solid var(--neon); padding-top: 15px; margin-top: 15px; color: var(--neon); font-size: 22px; font-weight: bold; }
+
+        @media print {
+            .calculate-btn, .btn-add, input, label { display: none; }
+            .app-container { border: 1px solid #000; background: white; color: black; }
+            .result-box { display: block; border: 1px solid #000; }
+            h1, th { color: black; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>R & D Smart Home</h1>
+    <div class="sub-header">
+        <b>Dilum Dananjaya Edirisinghe</b><br>
+        Professional Electrical Solutions | 0789477329
+    </div>
+
+    <div class="form-group">
+        <label>CUSTOMER DETAILS</label>
+        <input type="text" id="custName" placeholder="Name & Address">
+    </div>
+
+    <div style="margin-top: 20px;">
+        <label>1. WIRING MATERIALS</label>
+        <table id="matTable">
+            <tr>
+                <th style="width: 50%;">Item Description</th>
+                <th style="width: 15%;">Qty</th>
+                <th style="width: 35%;">Price (Rs)</th>
+            </tr>
+            <tr>
+                <td><input type="text" value="1.5mm Wire Coil"></td>
+                <td><input type="number" class="mqty" value="0"></td>
+                <td><input type="number" class="mprc" value="0"></td>
+            </tr>
+            <tr>
+                <td><input type="text" value="13A Socket Outlet"></td>
+                <td><input type="number" class="mqty" value="0"></td>
+                <td><input type="number" class="mprc" value="0"></td>
+            </tr>
+        </table>
+        <button class="btn-add" onclick="addRow('matTable')">+ ADD MATERIAL</button>
+    </div>
+
+    <div style="margin-top: 25px;">
+        <label>2. LABOR CHARGES (POINTS)</label>
+        <table id="labTable">
+            <tr>
+                <th style="width: 50%;">Work Type</th>
+                <th style="width: 15%;">Points</th>
+                <th style="width: 35%;">Rate (Rs)</th>
+            </tr>
+            <tr>
+                <td><input type="text" value="Light Point Wiring"></td>
+                <td><input type="number" class="lqty" value="0"></td>
+                <td><input type="number" class="lprc" value="0"></td>
+            </tr>
+        </table>
+        <button class="btn-add" onclick="addRow('labTable')">+ ADD WORK</button>
+    </div>
+
+    <div style="margin-top: 25px; border-top: 1px solid #333; padding-top: 15px;">
+        <label>SPECIAL DISCOUNT (RS)</label>
+        <input type="number" id="discountAmt" value="0" style="border-color: #ff4444;">
+    </div>
+
+    <button class="calculate-btn" onclick="processAll()">GENERATE & SAVE TO CLOUD</button>
+
+    <div id="resBox" class="result-box">
+        <h3 id="resCustName" style="color: var(--neon); margin-top: 0;"></h3>
+        <div class="total-row"><span>Material Total:</span><span>Rs. <span id="resMat">0</span></span></div>
+        <div class="total-row"><span>Labor Total:</span><span>Rs. <span id="resLab">0</span></span></div>
+        <div class="total-row" style="color: #ff4444;"><span>Discount:</span><span>- Rs. <span id="resDisc">0</span></span></div>
+        
+        <div class="total-row grand-total">
+            <span>NET TOTAL:</span>
+            <span>Rs. <span id="resGrand">0</span></span>
+        </div>
+
+        <button class="calculate-btn" style="background: white; color: black; margin-top: 20px;" onclick="window.print()">
+            DOWNLOAD PDF / WHATSAPP
+        </button>
+    </div>
+</div>
+
+<script>
+    // --- CONFIGURE YOUR GOOGLE SHEET URL HERE ---
+    const GOOGLE_SCRIPT_URL = 'YOUR_GOOGLE_SCRIPT_URL'; 
+
+    function addRow(tableId) {
+        let table = document.getElementById(tableId);
+        let row = table.insertRow(-1);
+        let prefix = (tableId === 'matTable') ? 'm' : 'l';
+        row.innerHTML = `<td><input type="text"></td>
+                         <td><input type="number" class="${prefix}qty" value="0"></td>
+                         <td><input type="number" class="${prefix}prc" value="0"></td>`;
+    }
+
+    function processAll() {
+        let matTotal = 0, labTotal = 0;
+        
+        // Calculate Materials
+        let mq = document.getElementsByClassName('mqty'), mp = document.getElementsByClassName('mprc');
+        for(let i=0; i<mq.length; i++) matTotal += (Number(mq[i].value) * Number(mp[i].value));
+
+        // Calculate Labor
+        let lq = document.getElementsByClassName('lqty'), lp = document.getElementsByClassName('lprc');
+        for(let i=0; i<lq.length; i++) labTotal += (Number(lq[i].value) * Number(lp[i].value));
+
+        let discount = Number(document.getElementById('discountAmt').value);
+        let grandTotal = (matTotal + labTotal) - discount;
+
+        // Update UI
+        document.getElementById('resCustName').innerText = "Customer: " + (document.getElementById('custName').value || "Valued Client");
+        document.getElementById('resMat').innerText = matTotal.toLocaleString();
+        document.getElementById('resLab').innerText = labTotal.toLocaleString();
+        document.getElementById('resDisc').innerText = discount.toLocaleString();
+        document.getElementById('resGrand').innerText = grandTotal.toLocaleString();
+        document.getElementById('resBox').style.display = 'block';
+
+        // Scroll to Result
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+
+        // Backup to Google Sheet
+        if(GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_SCRIPT_URL') {
+            const data = {
+                customer: document.getElementById('custName').value,
+                matTotal: matTotal,
+                labTotal: labTotal,
+                discount: discount,
+                grandTotal: grandTotal
+            };
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                body: JSON.stringify(data)
+            }).then(() => {
+                alert("Data saved to Google Sheet successfully!");
+            }).catch(err => console.log("Sheet Error: ", err));
+        } else {
+            alert("Estimate Generated! (Note: Google Sheet URL not linked yet)");
+        }
+    }
+</script>
+
+</body>
+</html>
